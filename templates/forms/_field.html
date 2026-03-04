@@ -1,0 +1,59 @@
+{% load form_tags %}
+{# Renders one dynamic form field. Context: question, form_errors, form_data #}
+
+<div class="form-group{% if question.name in form_errors %} has-error{% endif %}">
+
+  {% if question.field_type != "checkbox" %}
+  <label for="id_{{ question.name }}">
+    {{ question.label }}{% if question.required %} <span class="required" aria-hidden="true">*</span>{% endif %}
+  </label>
+  {% endif %}
+
+  {% if question.field_type == "text" %}
+    <input type="text" id="id_{{ question.name }}" name="{{ question.name }}"
+           value="{{ form_data|get_item:question.name }}"
+           {% if question.required %}required{% endif %}>
+
+  {% elif question.field_type == "email" %}
+    <input type="email" id="id_{{ question.name }}" name="{{ question.name }}"
+           value="{{ form_data|get_item:question.name }}"
+           {% if question.required %}required{% endif %}>
+
+  {% elif question.field_type == "phone" %}
+    <input type="tel" id="id_{{ question.name }}" name="{{ question.name }}"
+           value="{{ form_data|get_item:question.name }}"
+           {% if question.required %}required{% endif %}>
+
+  {% elif question.field_type == "textarea" %}
+    <textarea id="id_{{ question.name }}" name="{{ question.name }}"
+              rows="4" {% if question.required %}required{% endif %}>{{ form_data|get_item:question.name }}</textarea>
+
+  {% elif question.field_type == "select" %}
+    {% include "forms/_custom_select.html" with question=question form_data=form_data form_errors=form_errors %}
+
+  {% elif question.field_type == "checkbox" %}
+    <label class="checkbox-label">
+      <input type="checkbox" id="id_{{ question.name }}" name="{{ question.name }}"
+             {% if form_data|get_item:question.name %}checked{% endif %}
+             {% if question.required %}required{% endif %}>
+      <span>{{ question.label }}{% if question.required %} <span class="required" aria-hidden="true">*</span>{% endif %}</span>
+    </label>
+
+  {% elif question.field_type == "date_text" %}
+    <input type="text" id="id_{{ question.name }}" name="{{ question.name }}"
+           placeholder="Örn: 15.08.2025 veya 10-12 Ağustos 2025"
+           value="{{ form_data|get_item:question.name }}"
+           {% if question.required %}required{% endif %}>
+  {% endif %}
+
+  {% if question.help_text %}
+  <small class="form-help">{{ question.help_text }}</small>
+  {% endif %}
+
+  {% if question.name in form_errors %}
+  <div class="field-errors" role="alert">
+    <span>{{ form_errors|get_item:question.name }}</span>
+  </div>
+  {% endif %}
+
+</div>

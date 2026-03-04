@@ -1,0 +1,159 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CrewHub – Etkinlik Personel Ajansı{% endblock %}</title>
+  <meta name="description"
+        content="{% block meta_description %}Fuar, kongre ve etkinlik personeli çözümleri. Seçilmiş kadro, 48 saat teklif garantisi.{% endblock %}" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap"
+        rel="stylesheet" />
+
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ============================================================
+       STICKY HEADER
+       ============================================================ -->
+  <header class="site-header" id="site-header">
+    <div class="container">
+      <nav class="navbar">
+
+        <!-- Brand wordmark -->
+        <a href="/" class="brand" aria-label="CrewHub ana sayfa">
+          Crew<span>Hub</span>
+        </a>
+
+        <!-- Desktop nav links — driven by Wagtail Settings → Navigasyon Ayarları -->
+        <ul class="nav-links" id="nav-links" role="list">
+          {% if navbar_settings %}
+            {% for item in navbar_settings.nav_items.all %}
+            <li>
+              <a href="{{ item.url }}"
+                 class="nav-link {% if request.path == item.url %}active{% endif %}"
+                 {% if item.open_in_new_tab %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                {{ item.label }}
+              </a>
+            </li>
+            {% empty %}
+            {# fallback if settings exist but no items saved yet #}
+            <li><a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Anasayfa</a></li>
+            <li><a href="/hakkimizda/" class="nav-link {% if '/hakkimizda' in request.path %}active{% endif %}">Hakkımızda</a></li>
+            <li><a href="/teklif/" class="nav-link {% if '/teklif' in request.path %}active{% endif %}">Teklif Alın</a></li>
+            <li><a href="/iletisim/" class="nav-link {% if '/iletisim' in request.path %}active{% endif %}">İletişim</a></li>
+            <li><a href="/ekibimize-katil/" class="nav-link {% if '/ekibimize-katil' in request.path %}active{% endif %}">Ekibimize Katıl</a></li>
+            {% endfor %}
+          {% else %}
+          <li><a href="/" class="nav-link {% if request.path == '/' %}active{% endif %}">Anasayfa</a></li>
+          <li><a href="/hakkimizda/" class="nav-link {% if '/hakkimizda' in request.path %}active{% endif %}">Hakkımızda</a></li>
+          <li><a href="/teklif/" class="nav-link {% if '/teklif' in request.path %}active{% endif %}">Teklif Alın</a></li>
+          <li><a href="/iletisim/" class="nav-link {% if '/iletisim' in request.path %}active{% endif %}">İletişim</a></li>
+          <li><a href="/ekibimize-katil/" class="nav-link {% if '/ekibimize-katil' in request.path %}active{% endif %}">Ekibimize Katıl</a></li>
+          {% endif %}
+        </ul>
+
+        <!-- CTA button -->
+        <a href="{% if navbar_settings %}{{ navbar_settings.cta_url }}{% else %}/teklif/{% endif %}"
+           class="btn btn-primary btn-sm nav-cta">
+          {% if navbar_settings %}{{ navbar_settings.cta_text }}{% else %}Teklif Alın{% endif %}
+        </a>
+
+        <!-- Mobile hamburger -->
+        <button class="nav-toggle" id="nav-toggle"
+                aria-label="Menüyü aç/kapat"
+                aria-expanded="false"
+                aria-controls="nav-links">
+          <span></span><span></span><span></span>
+        </button>
+
+      </nav>
+    </div>
+  </header>
+
+  <!-- Mobile nav overlay -->
+  <div class="nav-overlay" id="nav-overlay"></div>
+
+  <!-- ============================================================
+       MAIN CONTENT
+       ============================================================ -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-col footer-brand">
+          <a href="/" class="brand footer-logo" aria-label="CrewHub">Crew<span>Hub</span></a>
+          <p class="footer-tagline">Markanızı temsil edecek profesyonel etkinlik ekibi.</p>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">Sayfalar</h4>
+          <ul class="footer-links" role="list">
+            {% if navbar_settings %}
+              {% for item in navbar_settings.nav_items.all %}
+              <li><a href="{{ item.url }}">{{ item.label }}</a></li>
+              {% empty %}
+              <li><a href="/">Anasayfa</a></li>
+              <li><a href="/hakkimizda/">Hakkımızda</a></li>
+              <li><a href="/teklif/">Teklif Alın</a></li>
+              <li><a href="/iletisim/">İletişim</a></li>
+              <li><a href="/ekibimize-katil/">Ekibimize Katıl</a></li>
+              {% endfor %}
+            {% else %}
+            <li><a href="/">Anasayfa</a></li>
+            <li><a href="/hakkimizda/">Hakkımızda</a></li>
+            <li><a href="/teklif/">Teklif Alın</a></li>
+            <li><a href="/iletisim/">İletişim</a></li>
+            <li><a href="/ekibimize-katil/">Ekibimize Katıl</a></li>
+            {% endif %}
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 class="footer-heading">İletişim</h4>
+          {% block footer_contact %}
+          <ul class="footer-contact-list" role="list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01.07 2.18 2 2 0 012.07 0H5.18a2 2 0 012 1.72c.13.96.36 1.9.67 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.91.31 1.85.54 2.81.67A2 2 0 0122 14.92z"/></svg>
+              +90 212 000 00 00
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+              info@crewhub.com.tr
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              İstanbul, Türkiye
+            </li>
+          </ul>
+          {% endblock %}
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+        <p>{% block footer_copyright %}© 2025 CrewHub. Tüm hakları saklıdır.{% endblock %}</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'js/hero-carousel.js' %}"></script>
+  <script src="{% static 'js/main.js' %}"></script>
+  <script src="{% static 'js/custom-select.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+
+</body>
+</html>

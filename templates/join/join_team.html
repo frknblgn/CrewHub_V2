@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Ekibimize Katıl – CrewHub{% endblock %}
+{% block meta_description %}CrewHub ekibine katıl. Fuar ve etkinlik personeli olarak kariyer yapmak isteyenler için başvuru formu.{% endblock %}
+
+{% block content %}
+
+{% if success %}
+{# ── Başarı ekranı ──────────────────────────────────────────────────────── #}
+<section class="section success-section">
+  <div class="container">
+    <div class="success-card">
+      <div class="success-icon" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2.5" opacity="0.3"/>
+          <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2.5"
+                  stroke-dasharray="188.5" stroke-dashoffset="188.5" class="success-circle-anim"/>
+          <polyline points="18,33 27,42 46,23" stroke="currentColor" stroke-width="3"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    stroke-dasharray="40" stroke-dashoffset="40" class="success-check-anim"/>
+        </svg>
+      </div>
+      <h1 class="success-title">Başvurunuz Alındı!</h1>
+      <p class="success-msg">Başvurunuzu inceleyip en kısa sürede sizinle iletişime geçeceğiz.</p>
+      <div class="success-details">
+        <div class="success-detail-item"><span class="sdi-icon">📧</span><div><strong>E-posta onayı</strong><p>Kısa süre içinde onay maili alacaksınız.</p></div></div>
+        <div class="success-detail-item"><span class="sdi-icon">🔍</span><div><strong>Başvuru değerlendirmesi</strong><p>Profilinizi ekibimiz inceleyecektir.</p></div></div>
+        <div class="success-detail-item"><span class="sdi-icon">📞</span><div><strong>İletişim</strong><p>Sorularınız için <a href="/iletisim/">bize ulaşın</a>.</p></div></div>
+      </div>
+      <div class="success-actions">
+        <a href="/" class="btn btn-outline">Ana Sayfaya Dön</a>
+        <a href="/ekibimize-katil/" class="btn btn-primary">Yeni Başvuru</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% else %}
+{# ── Hero ───────────────────────────────────────────────────────────────── #}
+<div class="inner-hero inner-hero--join">
+  <div class="container">
+    <div class="inner-hero-content">
+      <div class="hero-badge">
+        <span class="badge-dot badge-dot--green"></span>
+        {{ page.hero_badge|default:"Aktif Başvurular Açık" }}
+      </div>
+      <h1 class="inner-hero-title">{{ page.title }}</h1>
+      <p class="inner-hero-sub">{{ page.hero_subtitle }}</p>
+    </div>
+  </div>
+</div>
+
+{# ── Form section ────────────────────────────────────────────────────────── #}
+<section class="section join-section">
+  <div class="container">
+    <div class="join-grid">
+
+      <!-- Left column: perks -->
+      <div class="join-perks">
+        <h2>{{ page.section_title }}</h2>
+        <ul class="perk-list">
+          {% for perk in page.perks.all %}
+          <li class="perk-item">
+            <span class="perk-icon">{{ perk.icon }}</span>
+            <div>
+              <strong>{{ perk.title }}</strong>
+              <p>{{ perk.description }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Right column: form -->
+      <div class="join-form-card">
+        <h2 class="form-title">{{ page.form_title|default:"Başvuru Formu" }}</h2>
+
+        <form method="post" novalidate class="quote-form" id="join-form">
+          {% csrf_token %}
+
+          {% if form_errors %}
+          <div class="form-error-banner" role="alert">
+            <p>Lütfen aşağıdaki hataları düzeltin ve tekrar gönderin.</p>
+          </div>
+          {% endif %}
+
+          {% for question in questions %}
+            {% include "forms/_field.html" with question=question form_errors=form_errors form_data=form_data %}
+          {% endfor %}
+
+          <div class="form-submit">
+            <button type="submit" class="btn btn-primary btn-lg btn-full">
+              {{ page.submit_button_text|default:"Başvuruyu Gönder" }}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12,5 19,12 12,19"/></svg>
+            </button>
+            <p class="form-privacy">Bilgileriniz yalnızca başvuru sürecinde kullanılır ve üçüncü taraflarla paylaşılmaz.</p>
+          </div>
+        </form>
+
+        <div class="join-stats">
+          <div class="join-stat">
+            <span class="join-stat-num">{{ page.stat_1_num }}</span>
+            <span class="join-stat-label">{{ page.stat_1_label }}</span>
+          </div>
+          <div class="join-stat">
+            <span class="join-stat-num">{{ page.stat_2_num }}</span>
+            <span class="join-stat-label">{{ page.stat_2_label }}</span>
+          </div>
+          <div class="join-stat">
+            <span class="join-stat-num">{{ page.stat_3_num }}</span>
+            <span class="join-stat-label">{{ page.stat_3_label }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .success-circle-anim { animation: draw-circle 0.8s ease forwards 0.2s; }
+  .success-check-anim  { animation: draw-check  0.4s ease forwards 0.9s; }
+  @keyframes draw-circle { to { stroke-dashoffset: 0; } }
+  @keyframes draw-check  { to { stroke-dashoffset: 0; } }
+
+  .join-form-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 2.5rem; }
+  .join-form-card .join-stats { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border); display: flex; gap: 1rem; justify-content: space-around; text-align: center; }
+</style>
+{% endblock %}
